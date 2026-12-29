@@ -1,0 +1,320 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #273f30;
+  --color-deep: #1c2e23;
+  --color-paper: #f7f6f1;
+  --color-ink: #1e2a22;
+  --color-ink-muted: #48584d;
+  --color-sage: #b9c7b0;
+  --color-line: #d9dcd2;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-deep);
+  scroll-padding-top: 6.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Textured forest-green surface (hero and contact).
+   The texture tiles; for a large non-tiling photo, set background-size: cover. */
+.surface-texture {
+  background-color: var(--color-forest);
+  background-image: url("/textures/green-grain.webp");
+  background-size: 512px 512px;
+  background-repeat: repeat;
+  color: var(--color-paper);
+}
+
+/* Hero fills the first screen; it can still grow when content needs more room.
+   The floating navbar overlays it, so the hero's top padding reserves that space. */
+.hero-fill {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Faint square grid over off-white sections, drawn in CSS and faded at the edges. */
+.surface-grid {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-paper);
+}
+
+.surface-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --cell: 44px;
+  background-image:
+    linear-gradient(to right, rgb(30 42 34 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(30 42 34 / 0.07) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: center top;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(to bottom, transparent, #000 160px, #000 calc(100% - 160px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(to bottom, transparent, #000 160px, #000 calc(100% - 160px), transparent);
+  mask-composite: intersect;
+}
+
+@media (min-width: 1024px) {
+  .surface-grid::before {
+    --cell: 60px;
+  }
+}
+
+/* Disclosure marker reset for native <details>. */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details[data-animate]::details-content {
+    transition:
+      height 260ms ease,
+      content-visibility 260ms allow-discrete;
+    height: 0;
+    overflow: clip;
+  }
+  details[data-animate][open]::details-content {
+    height: auto;
+  }
+  :root {
+    interpolate-size: allow-keywords;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Résumé viewer entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  .resume-dialog[open] > div {
+    animation: resume-in 200ms ease-out;
+  }
+  .resume-dialog[open]::backdrop {
+    animation: resume-fade 200ms ease-out;
+  }
+}
+@keyframes resume-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+@keyframes resume-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Hide the floating site header while the résumé viewer is open so it doesn't show through the glass. */
+body > header {
+  transition: opacity 200ms ease;
+}
+html[data-resume-open] body > header {
+  opacity: 0;
+}
+
+/* Header brand: "Gaurav More" crossfades to the GM monogram (see site-header.tsx). */
+.brand-word,
+.brand-mark {
+  transition-property: opacity, color;
+  transition-duration: 350ms;
+  transition-timing-function: ease;
+}
+.brand-swap .brand-mark,
+.brand-swap[data-mark="on"] .brand-word {
+  opacity: 0;
+}
+.brand-swap[data-mark="on"] .brand-mark {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-swap .brand-word {
+    opacity: 0;
+  }
+  .brand-swap .brand-mark {
+    opacity: 1;
+  }
+}
+
+/* Education: natural sticky card stack (see components/education-stack.tsx).
+   Every card sticks at the same offset below the floating navbar; equal minimum heights
+   keep a covered card from peeking out beneath a shorter one. */
+@media (min-width: 768px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .edu-stack-card {
+    position: sticky;
+    top: 108px;
+  }
+  .edu-stack-card > article {
+    min-height: 18rem;
+  }
+}
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .edu-stack-card > article {
+    min-height: 16.5rem;
+  }
+}
+
+/* A feathered off-white wash that softens the grid behind dense text (e.g. the Experience timeline). */
+.soft-grid-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: -40px -24px;
+  z-index: -1;
+  pointer-events: none;
+  background: rgb(247 246 241 / 0.82);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent),
+    linear-gradient(to bottom, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent),
+    linear-gradient(to bottom, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 767px) {
+  .soft-grid-backdrop::before {
+    inset: -24px -16px;
+  }
+}
+
+/* Farewell scene (see components/farewell.tsx). Figures are placed in stage units so the whole
+   composition scales down on narrow screens; the dome layer extends below the stage to sit
+   behind the copyright line and to cover its own rise. */
+.farewell-stage {
+  --u: 0.62px;
+  height: calc(372 * var(--u));
+}
+@media (min-width: 640px) {
+  .farewell-stage {
+    --u: 0.8px;
+  }
+}
+@media (min-width: 1024px) {
+  .farewell-stage {
+    --u: 1px;
+  }
+}
+.farewell-dome {
+  bottom: -240px;
+  border-radius: 50% 50% 0 0 / 88px 88px 0 0;
+  box-shadow: inset 0 1px 0 rgb(185 199 176 / 0.22);
+}
+@media (min-width: 768px) {
+  .farewell-dome {
+    border-radius: 50% 50% 0 0 / 150px 150px 0 0;
+  }
+}
+@media (min-width: 1024px) {
+  .farewell-dome {
+    border-radius: 50% 50% 0 0 / 190px 190px 0 0;
+  }
+}
+
+/* Farewell street (see components/farewell.tsx and pedestrian.tsx).
+   Each walker is a full-width track that slides its figure from fully offscreen on one side to
+   fully offscreen on the other, so the loop restart is never visible. */
+.street-pavement {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgb(185 199 176 / 0.45) 12%, rgb(185 199 176 / 0.45) 88%, transparent);
+}
+.walker {
+  pointer-events: none;
+  transform: translate3d(var(--still), 0, 0);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.walker-right {
+  animation-name: walk-right;
+}
+.walker-left {
+  animation-name: walk-left;
+}
+@keyframes walk-right {
+  from {
+    transform: translate3d(calc(var(--w) * -1), 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes walk-left {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--w) * -1), 0, 0);
+  }
+}
+/* Two-frame walk: show one half of the sprite sheet at a time, swapping on each stride. */
+.sprite-sheet {
+  animation: sprite-frames calc(var(--step) * 2) step-end infinite;
+}
+@keyframes sprite-frames {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50%,
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+/* Pause offscreen or on request. */
+[data-farewell][data-offscreen] .walker,
+[data-farewell][data-offscreen] .walker *,
+[data-farewell][data-paused] .walker,
+[data-farewell][data-paused] .walker * {
+  animation-play-state: paused;
+}
+/* Dome reveal, once (set by StreetPlayback). */
+.farewell-dome {
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-farewell][data-dome="pending"] .farewell-dome {
+  transform: translate3d(0, 56px, 0);
+}
+/* Reduced motion: a still street. */
+@media (prefers-reduced-motion: reduce) {
+  .walker,
+  .walker * {
+    animation: none !important;
+  }
+}
